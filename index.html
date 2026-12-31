@@ -2,21 +2,25 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store">
 <title>Instagram</title>
 <link rel="icon" href="https://static.cdninstagram.com/rsrc.php/y4/r/QaBlI0OZiks.ico">
 <style>
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
-  #c{width:100vw;height:100vh;height:100dvh;display:block}
+  #c{width:100vw;height:100vh;height:100dvh;display:block;position:absolute;inset:0}
   body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8e8e8e;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 </style>
 </head><body>
 <div id="c"></div>
+<div id="ld">Loading…</div>
 <script type="module">
 import Hyperbeam from "https://cdn.jsdelivr.net/npm/@hyperbeam/web@0.0.39/+esm";
 const EMBED = "https://5e3drln9et7g5dz9zi8h2nkly.hyperbeam.com/3W6ngms_SN628soXfEVGrg?token=FJ-4ffaxKNVmWGAWoqBl7CWgLjsrWSZhKC8f4VzNHAo";
-const c = document.getElementById('c');
+let container = document.getElementById('c');
+const loader = document.getElementById('ld');
 function kick() {
-  const r = c && c.shadowRoot; if (!r) return;
+  const r = container && container.shadowRoot; if (!r) return;
   const v = r.querySelector('video');
   if (v) {
     if (!v.muted) v.muted = true;
@@ -26,14 +30,24 @@ function kick() {
   const svg = r.querySelector('svg');
   if (svg) svg.style.display = 'none';
 }
-Hyperbeam(c, EMBED, { volume: 0 }).then(function(hb) {
-  window.hb = hb;
-  kick();
-  setInterval(kick, 300);
-  document.addEventListener('touchstart', function(){ setTimeout(kick, 50); }, {passive:true});
-  document.addEventListener('click', function(){ setTimeout(kick, 50); }, {passive:true});
-}).catch(function(e) {
-  document.body.textContent = "Error: " + e.message;
-});
+function start() {
+  Hyperbeam(container, EMBED, { volume: 0, timeout: 30000 }).then(function(hb) {
+    window.hb = hb;
+    loader.style.display = 'none';
+    kick();
+    setInterval(kick, 300);
+    document.addEventListener('touchstart', function(){ setTimeout(kick, 50); }, {passive:true});
+    document.addEventListener('click', function(){ setTimeout(kick, 50); }, {passive:true});
+  }).catch(function() {
+    setTimeout(function() {
+      const fresh = document.createElement('div');
+      fresh.id = 'c';
+      container.replaceWith(fresh);
+      container = fresh;
+      start();
+    }, 800);
+  });
+}
+start();
 </script>
 </body></html>
