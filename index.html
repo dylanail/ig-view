@@ -6,15 +6,63 @@
 <title>Instagram</title>
 <link rel="icon" href="https://static.cdninstagram.com/rsrc.php/y4/r/QaBlI0OZiks.ico">
 <style>
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  iframe#f{border:0;width:100vw;height:100vh;height:100dvh;display:block;background:#fff}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
+  #c{width:100vw;height:100vh;height:100dvh;display:block;position:absolute;inset:0}
+  body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8e8e8e;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}
 </style>
 </head><body>
-<iframe id="f" src="https://5e3drln9et7g5dz9zi8h2nkly.hyperbeam.com/3W6ngms_SN628soXfEVGrg?token=FJ-4ffaxKNVmWGAWoqBl7CWgLjsrWSZhKC8f4VzNHAo" allow="autoplay; fullscreen; pointer-lock" allowfullscreen></iframe>
+<div id="c"></div>
+<div id="ld">Loading…</div>
 <script>
-  var f = document.getElementById('f');
-  function vol() { try { f.contentWindow.postMessage({type:'volume', data:0}, '*'); } catch(e) {} }
-  f.addEventListener('load', vol);
-  setInterval(vol, 300);
+  window.addEventListener('error', function(e) {
+    var l = document.getElementById('ld');
+    if (l && l.style.display !== 'none') { l.dataset.err = '1'; l.textContent = 'Error: ' + (e.message || 'script failed to load'); }
+  }, true);
+  window.addEventListener('unhandledrejection', function(e) {
+    var l = document.getElementById('ld');
+    if (l && l.style.display !== 'none') { l.dataset.err = '1'; l.textContent = 'Error: ' + ((e.reason && e.reason.message) || e.reason || 'failed'); }
+  });
+</script>
+<script type="module">
+import Hyperbeam from "./hb-web.js";
+const EMBED = "https://5e3drln9et7g5dz9zi8h2nkly.hyperbeam.com/3W6ngms_SN628soXfEVGrg?token=FJ-4ffaxKNVmWGAWoqBl7CWgLjsrWSZhKC8f4VzNHAo";
+let container = document.getElementById('c');
+const loader = document.getElementById('ld');
+const t0 = Date.now();
+setInterval(function(){ if (loader.style.display !== 'none' && !loader.dataset.err) { loader.textContent = 'Loading… ' + Math.floor((Date.now()-t0)/1000) + 's'; } }, 1000);
+let attempts = 0;
+function kick() {
+  const r = container && container.shadowRoot; if (!r) return;
+  const v = r.querySelector('video');
+  if (v) {
+    if (!v.muted) v.muted = true;
+    if (v.paused) v.play().catch(function(){});
+    if (v.style.filter) v.style.filter = 'none';
+  }
+  const svg = r.querySelector('svg');
+  if (svg) svg.style.display = 'none';
+}
+function start() {
+  attempts++;
+  Hyperbeam(container, EMBED, { volume: 0, timeout: 60000 }).then(function(hb) {
+    window.hb = hb;
+    loader.style.display = 'none';
+    kick();
+    setInterval(kick, 300);
+    document.addEventListener('touchstart', function(){ setTimeout(kick, 50); }, {passive:true});
+    document.addEventListener('click', function(){ setTimeout(kick, 50); }, {passive:true});
+  }).catch(function(e) {
+    loader.textContent = 'Loading… retry ' + attempts;
+    setTimeout(function() {
+      const fresh = document.createElement('div');
+      fresh.id = 'c';
+      container.replaceWith(fresh);
+      container = fresh;
+      start();
+    }, 800);
+  });
+}
+start();
 </script>
 </body></html>
